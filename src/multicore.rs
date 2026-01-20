@@ -1,7 +1,7 @@
 //! Prime-finding functions that can parallelize across multiple cores.
 
 use crypto_bigint::{RandomBits, RandomMod, Unsigned};
-use rand_core::{CryptoRng, SeedableRng};
+use rand_core::{CryptoRng, RngCore, SeedableRng};
 use rayon::iter::{ParallelBridge, ParallelIterator};
 
 use crate::{
@@ -21,7 +21,7 @@ pub fn sieve_and_find<R, S, F>(
     threadcount: usize,
 ) -> Result<Option<S::Item>, Error>
 where
-    R: CryptoRng + Send + Sync + SeedableRng,
+    R: CryptoRng + RngCore + Send + Sync + SeedableRng,
     S: Send + Sync + SieveFactory,
     S::Sieve: Send,
     S::Item: Send,
@@ -55,7 +55,7 @@ struct SieveIterator<'a, R: ?Sized, S: SieveFactory> {
 
 impl<'a, R, S> SieveIterator<'a, R, S>
 where
-    R: CryptoRng + ?Sized,
+    R: CryptoRng + RngCore + ?Sized,
     S: SieveFactory,
 {
     /// Creates a new chained iterator producing results from sieves returned from `sieve_factory`.
@@ -75,7 +75,7 @@ where
 
 impl<R, S> Iterator for SieveIterator<'_, R, S>
 where
-    R: CryptoRng + SeedableRng,
+    R: CryptoRng + RngCore + SeedableRng,
     S: SieveFactory,
 {
     type Item = (R, S::Item);
@@ -106,7 +106,7 @@ where
 pub fn random_prime<T, R>(rng: &mut R, flavor: Flavor, bit_length: u32, threadcount: usize) -> T
 where
     T: Unsigned + RandomBits + RandomMod,
-    R: CryptoRng + Send + Sync + SeedableRng,
+    R: CryptoRng + RngCore + Send + Sync + SeedableRng,
 {
     let factory = SmallFactorsSieveFactory::new(flavor, bit_length, SetBits::Msb)
         .unwrap_or_else(|err| panic!("Error creating the sieve: {err}"));

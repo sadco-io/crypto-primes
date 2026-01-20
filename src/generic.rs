@@ -1,4 +1,4 @@
-use rand_core::CryptoRng;
+use rand_core::{CryptoRng, RngCore};
 
 use crate::{Error, hazmat::SieveFactory};
 
@@ -12,7 +12,7 @@ pub fn sieve_and_find<R, S>(
 ) -> Result<Option<S::Item>, Error>
 where
     S: SieveFactory,
-    R: CryptoRng + ?Sized,
+    R: CryptoRng + RngCore + ?Sized,
 {
     // We could use `SieveIterator` here, but it requires cloning the `rng`.
     // Unlike the parallel version, it is avoidable here.
@@ -37,7 +37,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use rand_core::CryptoRng;
+    use rand_core::{CryptoRng, RngCore};
 
     use super::sieve_and_find;
     use crate::{Error, hazmat::SieveFactory};
@@ -53,7 +53,7 @@ mod tests {
             type Item = usize;
             type Sieve = core::ops::Range<usize>;
 
-            fn make_sieve<R: CryptoRng + ?Sized>(
+            fn make_sieve<R: CryptoRng + RngCore + ?Sized>(
                 &mut self,
                 _rng: &mut R,
                 previous_sieve: Option<&Self::Sieve>,

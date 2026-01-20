@@ -1,5 +1,5 @@
 use crypto_bigint::{RandomBits, RandomMod, Unsigned};
-use rand_core::CryptoRng;
+use rand_core::{CryptoRng, RngCore};
 
 use crate::{
     generic::sieve_and_find,
@@ -28,7 +28,7 @@ pub enum Flavor {
 pub fn random_prime<T, R>(rng: &mut R, flavor: Flavor, bit_length: u32) -> T
 where
     T: Unsigned + RandomBits + RandomMod,
-    R: CryptoRng + ?Sized,
+    R: CryptoRng + RngCore + ?Sized,
 {
     let factory = SmallFactorsSieveFactory::new(flavor, bit_length, SetBits::Msb)
         .unwrap_or_else(|err| panic!("Error creating the sieve: {err}"));

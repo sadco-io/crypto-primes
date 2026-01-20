@@ -1,7 +1,7 @@
 //! Miller-Rabin primality test.
 
 use crypto_bigint::{Limb, Monty, NonZero as CTNonZero, Odd, PowBoundedExp, RandomMod, Square, Unsigned};
-use rand_core::CryptoRng;
+use rand_core::{CryptoRng, RngCore};
 
 use super::{
     Primality, equals_primitive,
@@ -113,7 +113,7 @@ impl<T: Unsigned + RandomMod> MillerRabin<T> {
     /// *Note:* if `candidate == 1` or `candidate == 3` (which would make the above range contain no numbers)
     /// no check is actually performed, since we already know the result
     /// ([`Primality::Composite`] for 1, [`Primality::Prime`] for 3).
-    pub fn test_random_base<R: CryptoRng + ?Sized>(&self, rng: &mut R) -> Primality {
+    pub fn test_random_base<R: CryptoRng + RngCore + ?Sized>(&self, rng: &mut R) -> Primality {
         if equals_primitive(&self.candidate, 1) {
             // As per standard convention
             return Primality::Composite;

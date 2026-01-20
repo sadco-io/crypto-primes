@@ -3,7 +3,7 @@
 //! [^FIPS]: FIPS-186.5 standard, <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf>
 
 use crypto_bigint::{RandomMod, Unsigned};
-use rand_core::CryptoRng;
+use rand_core::{CryptoRng, RngCore};
 
 use crate::{
     hazmat::{
@@ -82,7 +82,7 @@ impl FipsOptions {
 /// Additional checks can be specified in the [`FipsOptions`] structure.
 ///
 /// [^FIPS]: FIPS-186.5 standard, <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf>
-pub fn is_prime<T>(rng: &mut (impl CryptoRng + ?Sized), flavor: Flavor, candidate: &T, options: FipsOptions) -> bool
+pub fn is_prime<T>(rng: &mut (impl CryptoRng + RngCore + ?Sized), flavor: Flavor, candidate: &T, options: FipsOptions) -> bool
 where
     T: Unsigned + RandomMod,
 {
@@ -126,7 +126,7 @@ where
 /// See [`fips_is_prime`] for details about the performed checks.
 ///
 /// [^FIPS]: FIPS-186.5 standard, <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf>
-fn is_safe_prime<T>(rng: &mut (impl CryptoRng + ?Sized), candidate: &T, options: FipsOptions) -> bool
+fn is_safe_prime<T>(rng: &mut (impl CryptoRng + RngCore + ?Sized), candidate: &T, options: FipsOptions) -> bool
 where
     T: Unsigned + RandomMod,
 {

@@ -6,7 +6,7 @@ use core::marker::PhantomData;
 use core::num::{NonZero, NonZeroU32};
 
 use crypto_bigint::{Limb, Odd, RandomBits, RandomBitsError, Unsigned, Word};
-use rand_core::CryptoRng;
+use rand_core::{CryptoRng, RngCore};
 
 use super::{
     Primality,
@@ -39,7 +39,7 @@ pub enum SetBits {
 pub fn random_odd_integer<T, R>(rng: &mut R, bit_length: NonZeroU32, set_bits: SetBits) -> Result<Odd<T>, Error>
 where
     T: Unsigned + RandomBits,
-    R: CryptoRng + ?Sized,
+    R: CryptoRng + RngCore + ?Sized,
 {
     let bit_length = bit_length.get();
 
@@ -317,7 +317,7 @@ pub trait SieveFactory {
         previous_sieve: Option<&Self::Sieve>,
     ) -> Result<Option<Self::Sieve>, Error>
     where
-        R: CryptoRng + ?Sized;
+        R: CryptoRng + RngCore + ?Sized;
 }
 
 /// A sieve returning numbers that are not multiples of a set of small factors.
@@ -383,7 +383,7 @@ where
         _previous_sieve: Option<&Self::Sieve>,
     ) -> Result<Option<Self::Sieve>, Error>
     where
-        R: CryptoRng + ?Sized,
+        R: CryptoRng + RngCore + ?Sized,
     {
         let start = random_odd_integer::<T, _>(rng, self.max_bit_length, self.set_bits)?;
         Ok(Some(SmallFactorsSieve::new(
